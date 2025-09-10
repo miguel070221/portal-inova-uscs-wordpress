@@ -1,0 +1,68 @@
+{
+  "version": 2,
+  "settings": {
+    "color": {
+      "custom": true,
+      "defaultPalette": false,
+      "palette": [
+        {
+          "name": "Azul Escuro (Botão)",
+          "slug": "azul-botao",
+          "color": "#1e3a8a"
+        },
+        {
+          "name": "Branco",
+          "slug": "branco",
+          "color": "#ffffff"
+        },
+        {
+          "name": "Preto",
+          "slug": "preto",
+          "color": "#111111"
+        }
+      ]
+    },
+    "typography": {
+      "customFontSize": true,
+      "fontSizes": [
+        {
+          "name": "Pequeno",
+          "slug": "pequeno",
+          "size": "14px"
+        },
+        {
+          "name": "Médio",
+          "slug": "medio",
+          "size": "18px"
+        },
+        {
+          "name": "Grande",
+          "slug": "grande",
+          "size": "24px"
+        }
+      ]
+    },
+    "spacing": {
+      "padding": true,
+      "margin": true,
+      "blockGap": true,
+      "units": ["px", "em", "rem", "%"]
+    }
+  },
+  "styles": {
+    "elements": {
+      "button": {
+        "color": {
+          "background": "#1e3a8a",
+          "text": "#ffffff"
+        },
+        "border": {
+          "radius": "6px"
+        },
+        "typography": {
+          "fontSize": "16px"
+        }
+      }
+    }
+  }
+}
