@@ -4,9 +4,11 @@
 // =======================================================
 
 // ==========================
-// Carregar mentores (CORRIGIDA)
+// Carregar mentores (CORRIGIDA + experiencia_nomes)
 // ==========================
 add_action('wp_ajax_get_mentores', 'get_mentores');
+add_action('wp_ajax_nopriv_get_mentores', 'get_mentores');
+
 function get_mentores() {
     global $wpdb;
     
@@ -22,8 +24,9 @@ function get_mentores() {
         ORDER BY m.nome ASC
     ");
     
-    // Para cada mentor, buscar experiências
-    foreach ($mentores as &$mentor) {
+    $out = [];
+
+    foreach ($mentores as $mentor) {
         // Buscar experiências do mentor
         $experiencias = $wpdb->get_results(
             $wpdb->prepare("
@@ -35,27 +38,31 @@ function get_mentores() {
             ", $mentor->id)
         );
         
-        // Converter array de objetos em array de nomes
-        $nomes_experiencias = array_map(function($exp) {
-            return $exp->nome;
-        }, $experiencias);
-        
-        // Adicionar experiências como string separada por vírgula
-        $mentor->experiencias = implode(', ', $nomes_experiencias);
-        
-        // Se não tiver experiências, mostrar traço
-        if (empty($mentor->experiencias)) {
-            $mentor->experiencias = '—';
+
+        // Array de nomes
+        $nomes_experiencias = [];
+        if (!empty($experiencias)) {
+            foreach ($experiencias as $exp) {
+                $nomes_experiencias[] = $exp->nome;
+            }
         }
-        
-        // Se não tiver área, mostrar traço
-        if (empty($mentor->area_nome)) {
-            $mentor->area_nome = '—';
-        }
+
+        // String pronta para exibir
+        $experiencias_str = !empty($nomes_experiencias) ? implode(', ', $nomes_experiencias) : '';
+
+        $out[] = [
+            'id' => (int) $mentor->id,
+            'nome' => $mentor->nome,
+            'area_atuacao_id' => $mentor->area_atuacao_id,
+            'area_nome' => !empty($mentor->area_nome) ? $mentor->area_nome : 'Não definida',
+            'experiencias' => $experiencias_str,
+            'experiencia_nomes' => $nomes_experiencias // array cru
+        ];
     }
     
-    wp_send_json($mentores);
+    wp_send_json($out);
 }
+
 
 // ==========================
 // Listar áreas de atuação para select
@@ -348,38 +355,25 @@ function adicionar_startup_mentor() {
 // Listar mentores completos para tabela
 // ==========================
 add_action('wp_ajax_listar_mentores', 'listar_mentores');
-function listar_startup_mentores() {
-    global $wpdb;
-    
-    $mentores = $wpdb->get_results("
-        SELECT m.*, a.nome AS area_nome
-        FROM {$wpdb->prefix}mentores m
-        LEFT JOIN {$wpdb->prefix}areas_atuacao a ON m.area_atuacao_id = a.id
-        ORDER BY m.nome ASC
-    ");
-    
-    // Para cada mentor, buscar nomes das experiências
-    foreach ($mentores as &$mentor) {
-        if (!empty($mentor->experiencia_ids)) {
-            $exp_ids = array_filter(explode(',', $mentor->experiencia_ids));
-            if (!empty($exp_ids)) {
-                $ids_placeholders = implode(',', array_fill(0, count($exp_ids), '%d'));
-                $experiencias = $wpdb->get_results(
-                    $wpdb->prepare(
-                        "SELECT nome FROM {$wpdb->prefix}experiencias WHERE id IN ($ids_placeholders)",
-                        $exp_ids
-                    )
-                );
-                $mentor->experiencia_nomes = array_map(function($e) { return $e->nome; }, $experiencias);
-            } else {
-                $mentor->experiencia_nomes = [];
-            }
-        } else {
-            $mentor->experiencia_nomes = [];
-        }
-    }
-    
-    wp_send_json($mentores);
+function listar_mentores_startups() {
+  global $wpdb;
+  $mentores = $wpdb->get_results("
+    SELECT m.id, m.nome, a.nome AS area
+    FROM {$wpdb->prefix}mentores m
+    LEFT JOIN {$wpdb->prefix}areas_atuacao a ON m.area_atuacao_id = a.id
+  ");
+
+  // Para cada mentor, buscar as experiências
+  foreach ($mentores as &$mentor) {
+    $exps = $wpdb->get_col($wpdb->prepare(
+      "SELECT e.nome FROM {$wpdb->prefix}mentores_experiencias me
+       JOIN {$wpdb->prefix}experiencias e ON me.experiencia_id = e.id
+       WHERE me.mentor_id = %d", $mentor->id
+    ));
+    $mentor->experiencia = implode(', ', $exps);
+  }
+
+  wp_send_json($mentores);
 }
 
 // ==========================

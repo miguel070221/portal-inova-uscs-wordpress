@@ -1,9 +1,5 @@
 jQuery(document).ready(function ($) {
   // ===========================
-  // Variável para checar se é admin
-  // ===========================
-
-  // ===========================
   // Selecionar/Deselecionar todos os checkboxes
   // ===========================
   $('#selecionar-todos').off('change').on('change', function () {
@@ -40,10 +36,17 @@ jQuery(document).ready(function ($) {
     $.get(ajaxurl, { action: 'get_mentores' }, function (data) {
       const select1 = $('#select-mentor');
       const select2 = $('#editar-mentor');
+
       select1.empty().append('<option value="">Selecione um mentor</option>');
       select2.empty().append('<option value="">Selecione um mentor</option>');
+
       data.forEach(function (mentor) {
-        const option = `<option value="${mentor.id}">${mentor.nome}</option>`;
+        const area = mentor.area || mentor.area_nome || '—';
+        const experiencias = mentor.experiencias || '—';
+
+        const option = `<option value="${mentor.id}">
+                          ${mentor.nome} — Área: ${area} — Exp: ${experiencias}
+                        </option>`;
         select1.append(option);
         select2.append(option);
       });
@@ -56,9 +59,9 @@ jQuery(document).ready(function ($) {
   // ===========================
   function carregarAreasAtuacao() {
     $.get(ajaxurl, { action: 'listar_areas_select' }, function (response) {
-        if (response.success) {
-            $('#area_atuacao_id').html(response.data);
-        }
+      if (response.success) {
+        $('#area_atuacao_id').html(response.data);
+      }
     });
   }
   carregarAreasAtuacao();
@@ -66,29 +69,28 @@ jQuery(document).ready(function ($) {
   // ===========================
   // Carregar experiências quando área for selecionada
   // ===========================
-  $('#area_atuacao_id').off('change').on('change', function() {
+  $('#area_atuacao_id').off('change').on('change', function () {
     const areaId = $(this).val();
     if (areaId) {
-        $.get(ajaxurl, { action: 'listar_experiencias', area_id: areaId }, function(exps) {
-            const container = $('#experiencias-checkboxes-mentor').empty();
-            if (exps.length > 0) {
-                exps.forEach(function(exp) {
-                    container.append(`
-                        <div>
-                            <input type="checkbox" name="experiencia_ids[]" value="${exp.id}" id="exp-${exp.id}">
-                            <label for="exp-${exp.id}">${exp.nome}</label>
-                        </div>
-                    `);
-                });
-            } else {
-                container.append('<p>Nenhuma experiência encontrada para esta área.</p>');
-            }
-        });
+      $.get(ajaxurl, { action: 'listar_experiencias', area_id: areaId }, function (exps) {
+        const container = $('#experiencias-checkboxes-mentor').empty();
+        if (exps.length > 0) {
+          exps.forEach(function (exp) {
+            container.append(`
+              <div>
+                <input type="checkbox" name="experiencia_ids[]" value="${exp.id}" id="exp-${exp.id}">
+                <label for="exp-${exp.id}">${exp.nome}</label>
+              </div>
+            `);
+          });
+        } else {
+          container.append('<p>Nenhuma experiência encontrada para esta área.</p>');
+        }
+      });
     } else {
-        $('#experiencias-checkboxes-mentor').empty();
+      $('#experiencias-checkboxes-mentor').empty();
     }
   });
-
   // ===========================
   // FUNÇÕES PARA INCUBADOS (CRIAÇÃO)
   // ===========================
@@ -580,97 +582,138 @@ jQuery(document).ready(function ($) {
     }
   });
 
-  // ===========================
-  // Carregar e renderizar tabela de mentores
-  // ===========================
-  let mentoresCache = [];
+// ===========================
+// Carregar e renderizar tabela de mentores
+// ===========================
+let mentoresCache = [];
 
-  function carregarTabelaMentores() {
-    $.get(ajaxurl, { action: 'listar_mentores' }, function (mentores) {
-      mentoresCache = mentores;
-      renderTabelaMentores();
-    });
+function carregarTabelaMentores() {
+  $.get(ajaxurl, { action: 'get_mentores' }, function (mentores) {
+    mentoresCache = mentores;
+    renderTabelaMentores();
+  }).fail(function() {
+    console.error('Erro ao carregar mentores');
+  });
+}
+
+function renderTabelaMentores() {
+  let lista = [...mentoresCache];
+  const termo = $('#pesquisa-mentores-modal').val()?.toLowerCase() || '';
+  
+  if (termo) {
+    lista = lista.filter(m =>
+      (m.nome || '').toLowerCase().includes(termo) ||
+      (m.area_nome || '').toLowerCase().includes(termo) ||
+      (m.experiencias || '').toLowerCase().includes(termo)
+    );
   }
 
-  function renderTabelaMentores() {
-    let lista = [...mentoresCache];
-    const termo = $('#pesquisa-mentores-modal').val()?.toLowerCase() || '';
-    if (termo) {
-      lista = lista.filter(m =>
-        (m.nome || '').toLowerCase().includes(termo) ||
-        (m.area_nome || '').toLowerCase().includes(termo) ||
-        (m.experiencia_nomes || []).join(', ').toLowerCase().includes(termo)
-      );
-    }
+  const ordem = $('#ordenar-mentores').val();
+  lista.sort((a, b) => {
+    if (ordem === 'nome') return a.nome.localeCompare(b.nome);
+    if (ordem === 'area') return (a.area_nome || '').localeCompare(b.area_nome || '');
+    if (ordem === 'experiencia') return (a.experiencias || '').localeCompare(b.experiencias || '');
+    return 0;
+  });
 
-    const ordem = $('#ordenar-mentores').val();
-    lista.sort((a, b) => {
-      if (ordem === 'nome') return a.nome.localeCompare(b.nome);
-      if (ordem === 'area') return (a.area_nome || '').localeCompare(b.area_nome || '');
-      if (ordem === 'experiencia') return (a.experiencia_nomes || []).join(', ').localeCompare((b.experiencia_nomes || []).join(', '));
-      return 0;
-    });
+  const tbody = $('#tabela-lista-mentores').empty();
+  
+  if (lista.length === 0) {
+    tbody.append(`
+      <tr>
+        <td colspan="4" class="text-center">Nenhum mentor encontrado</td>
+      </tr>
+    `);
+    return;
+  }
+  
+  lista.forEach(function (mentor) {
+    // Formatar as experiências para exibição
+    const experiencias = mentor.experiencias 
+      ? mentor.experiencias.split(', ').map(exp => `<span class="badge bg-secondary me-1">${exp}</span>`).join('') 
+      : '—';
+    
+    tbody.append(`
+      <tr>
+        <td><input type="radio" name="mentor_radio" value="${mentor.id}" data-nome="${mentor.nome}"></td>
+        <td>${mentor.nome}</td>
+        <td>${mentor.area_nome || '—'}</td>
+        <td>${experiencias}</td>
+      </tr>
+    `);
+  });
+}
 
-    const tbody = $('#tabela-lista-mentores').empty();
-    lista.forEach(function (mentor) {
-      tbody.append(`
-        <tr>
-          <td><input type="radio" name="mentor_radio" value="${mentor.id}" data-nome="${mentor.nome}"></td>
-          <td>${mentor.nome}</td>
-          <td>${mentor.area_nome || '—'}</td>
-          <td>${mentor.experiencia_nomes ? mentor.experiencia_nomes.join(', ') : '—'}</td>
-        </tr>
-      `);
-    });
+// ===========================
+// Carregar tabela de mentores (edição)
+// ===========================
+let mentoresCacheEdicao = [];
+
+function carregarTabelaMentoresEdicao() {
+  $.get(ajaxurl, { action: 'get_mentores' }, function (mentores) {
+    mentoresCacheEdicao = mentores;
+    renderTabelaMentoresEdicao();
+  }).fail(function() {
+    console.error('Erro ao carregar mentores para edição');
+  });
+}
+
+function renderTabelaMentoresEdicao() {
+  let lista = [...mentoresCacheEdicao];
+  const termo = $('#pesquisa-mentores-modal-edicao').val()?.toLowerCase() || '';
+  
+  if (termo) {
+    lista = lista.filter(m =>
+      (m.nome || '').toLowerCase().includes(termo) ||
+      (m.area_nome || '').toLowerCase().includes(termo) ||
+      (m.experiencias || '').toLowerCase().includes(termo)
+    );
   }
 
-  // Eventos de filtro/pesquisa
-  $(document).on('input', '#pesquisa-mentores-modal', renderTabelaMentores);
-  $(document).on('change', '#ordenar-mentores', renderTabelaMentores);
+  const ordem = $('#ordenar-mentores-edicao').val();
+  lista.sort((a, b) => {
+    if (ordem === 'nome') return a.nome.localeCompare(b.nome);
+    if (ordem === 'area') return (a.area_nome || '').localeCompare(b.area_nome || '');
+    if (ordem === 'experiencia') return (a.experiencias || '').localeCompare(b.experiencias || '');
+    return 0;
+  });
 
-  // Carregar mentores na tabela (edição)
-  let mentoresCacheEdicao = [];
-
-  function carregarTabelaMentoresEdicao() {
-    $.get(ajaxurl, { action: 'listar_mentores' }, function (mentores) {
-      mentoresCacheEdicao = mentores;
-      renderTabelaMentoresEdicao();
-    });
+  const tbody = $('#tabela-lista-mentores-edicao').empty();
+  
+  if (lista.length === 0) {
+    tbody.append(`
+      <tr>
+        <td colspan="4" class="text-center">Nenhum mentor encontrado</td>
+      </tr>
+    `);
+    return;
   }
+  
+  lista.forEach(function (mentor) {
+    // Formatar as experiências para exibição
+    const experiencias = mentor.experiencias 
+      ? mentor.experiencias.split(', ').map(exp => `<span class="badge bg-secondary me-1">${exp}</span>`).join('') 
+      : '—';
+    
+    tbody.append(`
+      <tr>
+        <td><input type="radio" name="mentor_radio_edicao" value="${mentor.id}" data-nome="${mentor.nome}"></td>
+        <td>${mentor.nome}</td>
+        <td>${mentor.area_nome || '—'}</td>
+        <td>${experiencias}</td>
+      </tr>
+    `);
+  });
+}
 
-  function renderTabelaMentoresEdicao() {
-    let lista = [...mentoresCacheEdicao];
-    const termo = $('#pesquisa-mentores-modal-edicao').val()?.toLowerCase() || '';
-    if (termo) {
-      lista = lista.filter(m =>
-        (m.nome || '').toLowerCase().includes(termo) ||
-        (m.area_nome || '').toLowerCase().includes(termo) ||
-        (m.experiencia_nomes || []).join(', ').toLowerCase().includes(termo)
-      );
-    }
-    const ordem = $('#ordenar-mentores-edicao').val();
-    lista.sort((a, b) => {
-      if (ordem === 'nome') return a.nome.localeCompare(b.nome);
-      if (ordem === 'area') return (a.area_nome || '').localeCompare(b.area_nome || '');
-      if (ordem === 'experiencia') return (a.experiencia_nomes || []).join(', ').localeCompare((b.experiencia_nomes || []).join(', '));
-      return 0;
-    });
-    const tbody = $('#tabela-lista-mentores-edicao').empty();
-    lista.forEach(function (mentor) {
-      tbody.append(`
-        <tr>
-          <td><input type="radio" name="mentor_radio_edicao" value="${mentor.id}" data-nome="${mentor.nome}"></td>
-          <td>${mentor.nome}</td>
-          <td>${mentor.area_nome || '—'}</td>
-          <td>${mentor.experiencia_nomes ? mentor.experiencia_nomes.join(', ') : '—'}</td>
-        </tr>
-      `);
-    });
-  }
+// Eventos de filtro/pesquisa
+$(document).on('input', '#pesquisa-mentores-modal', renderTabelaMentores);
+$(document).on('change', '#ordenar-mentores', renderTabelaMentores);
 
-  // Eventos de filtro/pesquisa no modal de edição
-  $(document).on('input', '#pesquisa-mentores-modal-edicao', renderTabelaMentoresEdicao);
-  $(document).on('change', '#ordenar-mentores-edicao', renderTabelaMentoresEdicao);
+// Eventos de filtro/pesquisa no modal de edição
+$(document).on('input', '#pesquisa-mentores-modal-edicao', renderTabelaMentoresEdicao);
+$(document).on('change', '#ordenar-mentores-edicao', renderTabelaMentoresEdicao);
+
 
   // Abrir modal de seleção de mentor (edição)
   $('#abrir-tabela-mentores-edicao').off('click').on('click', function () {
