@@ -121,9 +121,9 @@
     outline: none;
   }
 
-  #form-adicionar-mentor-mentor,
+  #form-adicionar-mentor,
   #form-editarm {
-    display: flex;
+        display: flex;
     flex-direction: column;
     gap: 16px;
     max-width: 600px;
@@ -303,7 +303,7 @@
       padding: 20px 15px;
       margin: 20px 10px;
     }
-    #form-adicionar-mentor-mentor,
+    #form-adicionar-mentor,
     #form-editarm {
       max-width: 100%;
     }

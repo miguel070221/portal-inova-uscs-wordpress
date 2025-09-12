@@ -7,31 +7,6 @@ get_header();
 
 <!-- CSS da página -->
 <link rel="stylesheet" href="<?php echo get_template_directory_uri(); ?>/assets/css/startups.css">
-<style>
-.incubado-card {
-  display: inline-block;
-  background: #f0f0f0;
-  padding: 5px 10px;
-  margin: 5px;
-  border-radius: 4px;
-  position: relative;
-}
-
-.remover-incubado {
-  background: #ff4444;
-  color: white;
-  border: none;
-  border-radius: 50%;
-  width: 20px;
-  height: 20px;
-  cursor: pointer;
-  margin-left: 5px;
-}
-
-.selected {
-  background-color: #e8f5e8;
-}
-</style>
 
 <div class="voltar">
     <a href="http://portal-uscs-inova.local/incubadora/" class="btn voltar">Voltar</a>

@@ -154,11 +154,15 @@ jQuery(document).ready(function ($) {
       const telefone = $(this).find('td:nth-child(4)').text().toLowerCase();
       const email = $(this).find('td:nth-child(3)').text().toLowerCase();
       const instituicao = $(this).find('td:nth-child(5)').text().toLowerCase();
+      const area = $(this).find('td:nth-child(6)').text().toLowerCase();
+      const experiencia = $(this).find('td:nth-child(7)').text().toLowerCase();
 
       if (nome.includes(termo) || 
           email.includes(termo) ||
           telefone.includes(termo) ||
-          instituicao.includes(termo)) {
+          instituicao.includes(termo) ||
+          area.includes(termo) ||
+          experiencia.includes(termo)) {
         $(this).show();
       } else {
         $(this).hide();

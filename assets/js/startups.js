@@ -471,7 +471,9 @@ jQuery(document).ready(function ($) {
       const nome = $(this).find('td:nth-child(2)').text().toLowerCase();
       const mentor = $(this).find('td:nth-child(3)').text().toLowerCase();
       const email = $(this).find('td:nth-child(5)').text().toLowerCase();
-      if (nome.includes(termo) || mentor.includes(termo) || email.includes(termo)) $(this).show();
+      const etapa_nome = $(this).find('td:nth-child(6)').text().toLowerCase();
+      if (nome.includes(termo) || mentor.includes(termo) || email.includes(termo) || etapa_nome.includes(termo)) $(this).show();
+    
       else $(this).hide();
     });
   });
