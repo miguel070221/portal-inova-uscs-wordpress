@@ -34,6 +34,7 @@ global $wpdb;
 $tabela_startups = $wpdb->prefix . 'startups';
 $tabela_etapas   = $wpdb->prefix . 'etapas';
 $tabela_mentores = $wpdb->prefix . 'mentores';
+$tabela_incubados = $wpdb->prefix . 'incubados';
 
 // ===========================
 // Busca dados da startup pelo e-mail
@@ -54,6 +55,28 @@ if ( $startup && ! empty($startup->mentor_id) ) {
     ) );
     if ( $mentor && ! empty($mentor->nome) ) {
         $mentor_nome = $mentor->nome;
+    }
+}
+
+// ===========================
+// Nome da equipe - CORREÇÃO
+// ===========================
+$equipe_nomes = 'Não definido';
+if ($startup && !empty($startup->equipe)) {
+    // Converte a string de IDs em array
+    $ids_equipe = explode(',', $startup->equipe);
+    $ids_equipe = array_map('intval', $ids_equipe);
+    $ids_equipe = array_filter($ids_equipe);
+    
+    if (!empty($ids_equipe)) {
+        $placeholders = implode(',', array_fill(0, count($ids_equipe), '%d'));
+        $query = $wpdb->prepare(
+            "SELECT nome FROM $tabela_incubados WHERE id IN ($placeholders)",
+            $ids_equipe
+        );
+        
+        $nomes = $wpdb->get_col($query);
+        $equipe_nomes = !empty($nomes) ? implode(', ', $nomes) : 'Não definido';
     }
 }
 
@@ -108,7 +131,6 @@ get_header();
 
 <div class="assinante-dashboard">
     <h1> <?php echo esc_html($startup->nome ?: 'Não definido'); ?></p></h1>
-
     <?php if ( $startup ): ?>
         <div class="dashboard-row">
             <div class="card">
@@ -131,7 +153,7 @@ get_header();
                 Visualizar informações gerais
             </button>
             <div class="collapse-content">
-                <p><strong>Equipe:</strong> <?php echo esc_html($startup->equipe ?: 'Não definido'); ?></p>
+               <p><strong>Equipe:</strong> <?php echo esc_html($equipe_nomes); ?></p>
                 <p><strong>Data de Início:</strong> <?php echo esc_html($startup->data_inicio ?: 'Não definido'); ?></p>
                 <p><strong>Data de Fim:</strong> <?php echo esc_html($startup->data_fim ?: 'Não definido'); ?></p>
                 <p><strong>Data de Renovação:</strong> <?php echo esc_html($startup->data_renovacao ?: 'Não definido'); ?></p>

@@ -54,7 +54,7 @@ get_header();
     <input type="text" name="instituicao" placeholder="Instituição de Origem">
 
     <label>Mentor:</label>
-    <span id="mentor-escolhido-nome" style="margin-left:10px;color:green;"></span>
+    <span class="mentor-escolhido-nome" id="mentor-escolhido-nome" style="margin-left:10px;color:green;"></span>
     <button type="button" id="abrir-tabela-mentores">Selecionar Mentor</button>
     <input type="hidden" name="mentor_id" id="mentor-escolhido-id" required>
     <button type="button" id="abrir-novo-mentor">Cadastrar novo mentor</button>
@@ -132,7 +132,7 @@ get_header();
       <input type="text" name="instituicao" placeholder="Instituição">
 
       <button type="button" id="abrir-tabela-mentores-edicao">Selecionar Mentor</button>
-      <span id="mentor-escolhido-nome-edicao" style="margin-left:10px;color:green;"></span>
+      <span class="mentor-escolhido-nome-edicao" id="mentor-escolhido-nome-edicao" style="margin-left:10px;color:green;"></span>
       <input type="hidden" name="mentor_id" id="mentor-escolhido-id-edicao" required>
 
       <!-- Container onde os incubados selecionados aparecerão -->

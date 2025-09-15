@@ -63,7 +63,7 @@
             <!-- Botão menu desativado para assinantes -->
             <button 
                 class="drawer-toggle desativado" 
-                onclick="alert('O menu não está disponível para assinantes.')" 
+                onclick="alert('O menu disponível somente com autorização.')" 
                 aria-disabled="true"
             >
                 Menu <i class="fa-solid fa-lock"></i>

@@ -1200,3 +1200,49 @@
 .selected {
   background-color: #e8f5e8;
 }
+
+.mentores-escolhidos-nome-edicao,
+.mentores-escolhidos-nome {
+  margin-top: 10px;
+  font-size: 15px;
+  border-radius:0% ;
+
+}
+
+/* ==========================
+   Experiências no modal de selecionar mentor
+   ========================== */
+#experiencias-checkboxes,
+#editar-experiencias-checkboxes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px 18px;
+  margin-bottom: 16px;
+  align-items: start;
+}
+
+.checkbox-experiencia {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f8f9fa;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  min-height: 38px;
+  margin-bottom: 0;
+  transition: background 0.2s ease;
+}
+
+.checkbox-experiencia:hover {
+  background: #e9ecef;
+}
+
+.checkbox-experiencia input[type="checkbox"] {
+  accent-color: var(--cor-primaria);
+  width: 18px;
+  height: 18px;
+  margin-right: 4px;
+}
